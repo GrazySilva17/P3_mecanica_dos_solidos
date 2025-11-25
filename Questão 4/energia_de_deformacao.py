@@ -1,0 +1,127 @@
+import customtkinter as ctk 
+
+cor_fundo = "#0A2342"        
+cor_quadro = "#1E3A5F"       
+cor_titulo = "#FFD700"       
+cor_texto = "#E0E0E0"        
+cor_botao = "#8B2F2F"         
+cor_hover = "#641E16"         
+
+# Janela principal
+janela = ctk.CTk()
+janela.title("Energia de Deformação Axial")
+janela.geometry('470x560')
+janela.configure(fg_color=cor_fundo)
+
+# Dividindo a janela 
+quadro_superior = ctk.CTkFrame(janela, width=400, height=90, corner_radius=15, fg_color=cor_quadro)
+quadro_superior.grid(row=0, column=0, sticky='nsew', padx=20, pady=20)
+
+quadro_inferior = ctk.CTkFrame(janela, width=400, height=400, corner_radius=15, fg_color=cor_quadro)
+quadro_inferior.grid(row=1, column=0, sticky='nsew', padx=20, pady=20)
+
+# Título
+nome_app = ctk.CTkLabel(quadro_superior, text='Energia de Deformação',
+                        text_color=cor_titulo, anchor='center', font=('Helvetica', 28, 'bold'))
+nome_app.place(x=0, y=25, relwidth=1)
+
+# Variáveis de unidade
+unidade_P = ctk.StringVar(value="N")
+unidade_L = ctk.StringVar(value="m")
+unidade_E = ctk.StringVar(value="Pa")
+unidade_A = ctk.StringVar(value="m2")
+
+# Função de cálculo
+def calcular():
+    try:
+        P = float(e_P.get())
+        L = float(e_L.get())
+        E = float(e_E.get())
+        A = float(e_A.get())
+
+        if unidade_P.get() == "kN":
+            P *= 1000
+
+        if unidade_L.get() == "cm":
+            L /= 100
+        elif unidade_L.get() == "mm":
+            L /= 1000
+
+        if unidade_E.get() == "kPa":
+            E *= 1e3
+        elif unidade_E.get() == "MPa":
+            E *= 1e6
+        elif unidade_E.get() == "GPa":
+            E *= 1e9
+
+        if unidade_A.get() == "cm2":
+            A /= 10000
+        elif unidade_A.get() == "mm2":
+            A /= 1e6
+
+        # Fórmula da energia de deformação axial
+        U = (P**2 * L) / (2 * E * A)
+
+        l_resultado.configure(text="U = {:.4f} J".format(U))
+
+
+    except ValueError:
+        l_resultado.configure(text="Erro!", text_color="red")
+
+# Entradas
+
+# P
+l_P = ctk.CTkLabel(quadro_inferior, text='Carga axial (P):', text_color=cor_texto, font=('Helvetica', 14))
+l_P.grid(row=0, column=0, sticky='w', padx=15, pady=10)
+e_P = ctk.CTkEntry(quadro_inferior, width=120, font=('Helvetica', 16), justify='center')
+e_P.grid(row=0, column=1, padx=10)
+menu_P = ctk.CTkOptionMenu(quadro_inferior, values=["N", "kN"], variable=unidade_P,
+                           width=60, fg_color=cor_botao, button_color=cor_titulo)
+menu_P.grid(row=0, column=2, padx=10)
+
+# L
+l_L = ctk.CTkLabel(quadro_inferior, text='Comprimento (L):', text_color=cor_texto, font=('Helvetica', 14))
+l_L.grid(row=1, column=0, sticky='w', padx=15, pady=10)
+e_L = ctk.CTkEntry(quadro_inferior, width=120, font=('Helvetica', 16), justify='center')
+e_L.grid(row=1, column=1, padx=10)
+menu_L = ctk.CTkOptionMenu(quadro_inferior, values=["m", "cm", "mm"], variable=unidade_L,
+                           width=60, fg_color=cor_botao, button_color=cor_titulo)
+menu_L.grid(row=1, column=2, padx=10)
+
+# E
+l_E = ctk.CTkLabel(quadro_inferior, text='Módulo E:', text_color=cor_texto, font=('Helvetica', 14))
+l_E.grid(row=2, column=0, sticky='w', padx=15, pady=10)
+e_E = ctk.CTkEntry(quadro_inferior, width=120, font=('Helvetica', 16), justify='center')
+e_E.grid(row=2, column=1, padx=10)
+menu_E = ctk.CTkOptionMenu(quadro_inferior, values=["Pa", "kPa", "MPa", "GPa"], variable=unidade_E,
+                           width=60, fg_color=cor_botao, button_color=cor_titulo)
+menu_E.grid(row=2, column=2, padx=10)
+
+# A
+l_A = ctk.CTkLabel(quadro_inferior, text='Área (A):', text_color=cor_texto, font=('Helvetica', 14))
+l_A.grid(row=3, column=0, sticky='w', padx=15, pady=10)
+e_A = ctk.CTkEntry(quadro_inferior, width=120, font=('Helvetica', 16), justify='center')
+e_A.grid(row=3, column=1, padx=10)
+menu_A = ctk.CTkOptionMenu(quadro_inferior, values=["m2", "cm2", "mm2"], variable=unidade_A,
+                           width=60, fg_color=cor_botao, button_color=cor_titulo)
+menu_A.grid(row=3, column=2, padx=10)
+
+# Resultado
+frame_resultado = ctk.CTkFrame(quadro_inferior, corner_radius=15, fg_color=cor_quadro)
+frame_resultado.grid(row=4, column=0, columnspan=3, padx=15, pady=20, sticky="ew")
+
+l_resultado = ctk.CTkLabel(frame_resultado,
+                           text='---',
+                           text_color="#FFD700",
+                           font=('Consolas', 20, 'bold'),
+                           anchor='center')
+l_resultado.pack(pady=10)
+
+# Botão
+b_calcular = ctk.CTkButton(quadro_inferior, text='Calcular', width=200, height=45,
+                           font=('Helvetica', 16, 'bold'),
+                           fg_color=cor_botao, hover_color=cor_hover,
+                           text_color=cor_texto, corner_radius=12, command=calcular)
+b_calcular.grid(row=6, column=0, columnspan=3, padx=15, pady=25)
+
+janela.mainloop()
